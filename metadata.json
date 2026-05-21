@@ -1,0 +1,6 @@
+{
+  "name": "客服問答型 Chatbot",
+  "description": "基于 Google Gemini 3.5-flash 的客制化客服問答型 Chatbot 系統，支援完整上下文多輪對話與繁體中文介面。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
