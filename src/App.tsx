@@ -16,7 +16,8 @@ import {
   HelpCircle,
   Menu,
   ChevronRight,
-  MonitorCheck
+  MonitorCheck,
+  ChevronDown
 } from "lucide-react";
 
 interface ChatSession {
@@ -61,6 +62,10 @@ export default function App() {
     return localStorage.getItem("chatbot_active_session_id") || "session-1";
   });
 
+  const [provider, setProvider] = useState<'gemini' | 'nvidia'>(() => {
+    return (localStorage.getItem("chatbot_provider") as 'gemini' | 'nvidia') || 'gemini';
+  });
+
   const [inputText, setInputText] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -79,7 +84,8 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem("chatbot_sessions", JSON.stringify(sessions));
     localStorage.setItem("chatbot_active_session_id", activeSessionId);
-  }, [sessions, activeSessionId]);
+    localStorage.setItem("chatbot_provider", provider);
+  }, [sessions, activeSessionId, provider]);
 
   // 當訊息更新或 Loading 狀態改變，捲動到最下方
   useEffect(() => {
@@ -216,7 +222,7 @@ export default function App() {
 
     try {
       // 呼叫伺服器 API
-      const response = await fetch("/api/chat", {
+      const response = await fetch("/api/generate", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -224,6 +230,7 @@ export default function App() {
         body: JSON.stringify({
           messages: updatedMessages,
           systemInstruction: systemInstruction,
+          provider: provider,
         }),
       });
 
@@ -416,9 +423,21 @@ export default function App() {
               <span className="hidden sm:inline">重置本對話</span>
             </button>
 
-            <span className="text-xs text-slate-400 bg-slate-50 border border-slate-100 px-2.5 py-1.5 rounded-lg font-mono">
-              Mode: Gemini 3.5-flash
-            </span>
+            <div className="relative flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 shadow-sm transition-all hover:bg-slate-100 focus-within:ring-2 focus-within:ring-emerald-500/25 focus-within:border-emerald-500 select-none">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-600 mr-1.5 shrink-0" />
+              <select
+                id="ai-provider-select"
+                value={provider}
+                onChange={(e) => setProvider(e.target.value as 'gemini' | 'nvidia')}
+                className="text-xs font-bold text-slate-700 bg-transparent border-none outline-none pr-6 cursor-pointer appearance-none font-sans shrink-0"
+              >
+                <option value="gemini">Google Gemini (gemini-2.5-flash-lite)</option>
+                <option value="nvidia">NVIDIA (nemotron-mini-4b)</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-slate-500">
+                <ChevronDown className="w-3.5 h-3.5" />
+              </div>
+            </div>
           </div>
         </header>
 
@@ -509,7 +528,7 @@ export default function App() {
             <div className="flex items-center justify-between px-1.5">
               <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-slate-300" />
-                <span>Powered by Gemini • 繁體中文金牌客服防範機制</span>
+                <span>Powered by {provider === "nvidia" ? "NVIDIA Nemotron" : "Google Gemini"} • 繁體中文金牌客服防範機制</span>
               </span>
               <span className="text-[10px] text-slate-400 font-mono">
                 System Customizations: Enabled
