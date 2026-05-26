@@ -80,9 +80,9 @@ export default async function handler(req: any, res: any) {
         },
       });
 
-      // 呼叫 Gemini 2.5-flash-lite
+      // 呼叫 Gemini 3.5-flash
       const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash-lite",
+        model: "gemini-3.5-flash",
         contents: messages,
         config: {
           systemInstruction: systemInstruction || "你是一位親切、專業、睿智的繁體中文客戶服務助理。",

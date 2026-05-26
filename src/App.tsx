@@ -431,7 +431,7 @@ export default function App() {
                 onChange={(e) => setProvider(e.target.value as 'gemini' | 'nvidia')}
                 className="text-xs font-bold text-slate-700 bg-transparent border-none outline-none pr-6 cursor-pointer appearance-none font-sans shrink-0"
               >
-                <option value="gemini">Google Gemini (gemini-2.5-flash-lite)</option>
+                <option value="gemini">Google Gemini (gemini-3.5-flash)</option>
                 <option value="nvidia">NVIDIA (nemotron-mini-4b)</option>
               </select>
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-slate-500">
